@@ -38,7 +38,7 @@ Schedule: TBA
 
 **7. Computational Electromagnetism (3D FDTD & FEM Overview)**
    * Lecture: *(Phase 2)*
-   * Practice: *3D FDTD Dipole Antenna (in progress)*
+   * [Practice (3D FDTD Dipole Antenna)](https://colab.research.google.com/github/fbeilstein/computational_physics/blob/master/practice_07_fdtd_dipole_3d.ipynb)
 
 **8. Computational Fluid Dynamics (Lattice Boltzmann Method)**
    * Lecture: *(Phase 2)*
