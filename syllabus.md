@@ -12,7 +12,7 @@
 
 ### Recommended 90-Minute Session Format
 - **0–25 min:** Physical model, numerical scheme, failure modes (stability, conservation, scaling), and interactive JS lecture demo.
-- **25–80 min:** Guided Google Colab lab (CPU-debuggable `%%submit` subproblems + self-tests + reward visualization).
+- **25–80 min:** Guided Google Colab lab (CPU-debuggable `%%submit` subproblems + self-tests + interactive visualization).
 - **80–90 min:** Discussion of physical results and homework reflection questions.
 
 ---
@@ -31,13 +31,13 @@
      - Short theoretical reminder and task description.
      - Student code cell starting with `%%submit` (students may add extra helper cells using `%%submit`).
      - Test / diagnostic cell (hidden or visible depending on size) running unit checks, printing stats, or plotting with Matplotlib.
-  3. **Reward Visualization Cell (hidden by default):** Powered by `colab_utils/` using **YouTube-style buffered chunk streaming** (computes a batch of frames per Colab call → smooth local playback + 60 FPS 3D orbit; drags flush stale buffer cleanly).
-  4. **Pre-Submission & Reflection:**
-     - Runs a scorecard over all submitted sections, writes a standalone `lab_XX_submission.py`, re-imports it in a clean namespace to catch hidden global dependencies, runs public checks, and triggers a one-click download for local `unittest` grading.
-     - Ends with 2–3 experimentation/reflection questions nudging students to explore the simulation.
+  3. **Visualization Cell (hidden by default):** Powered by `colab_utils/` using **YouTube-style buffered chunk streaming** (computes a batch of frames per Colab call → smooth local playback + 60 FPS 3D orbit; drags flush stale buffer cleanly).
+  4. **Export & Reflection:**
+     - Bundles all `%%submit` cells into a standalone `lab_XX_submission.py`, re-imports it in a clean namespace to catch hidden global dependencies, checks expected function names, and triggers a one-click download for local `unittest` grading.
+     - Ends with 2–3 formatted Markdown reflection questions submitted separately alongside the `.py` file.
 
 ### Shared `colab_utils/` Modules (To Build in Step 4)
-- `submit.py` — `%%submit` magic, pre-submission scorecard, isolated re-import verification, and `.py` download helper.
+- `submit.py` — `%%submit` magic, isolated re-import & symbol export check, and `.py` download helper.
 - `particle_viewer_3d.py` — Buffered Three.js `InstancedMesh` spheres/voxels with live sliders (supports spin-up/down opacity sliders for Week 10 Ising and Volume/Temp/Gravity sliders for Week 11 Van der Waals).
 - `surface_viewer_3d.py` — Buffered Three.js 3D heightmap and orthogonal 3D slice-plane viewer (Week 5 potential, Week 6 ripple tank, Week 7 dipole antenna, Week 12 billiard modes).
 - `grid_viewer_2d.py` — Buffered HTML5 Canvas heatmap/pixel player + interactive "draw-your-own-obstacle" mask brush (Week 4 lensing, Week 5 heat, Week 8 LBM fluids, Week 13 quantum packet).
@@ -60,7 +60,7 @@
 
 3. **Nonlinear Dynamics & Chaos**
    - *Topics:* Sensitive dependence on initial conditions, phase portraits, Poincaré sections, Lyapunov exponents.
-   - *Lab:* **100-Twin Double Pendulums** — RK4 integrator + Lyapunov divergence estimator; reward launches 100 rainbow pendulums separated by $10^{-6}$ rad diverging into chaos.
+   - *Lab:* **100-Twin Double Pendulums** — RK4 integrator + Lyapunov divergence estimator; visualization launches 100 rainbow pendulums separated by $10^{-6}$ rad diverging into chaos.
    - *JS Lecture Demo:* Live double pendulum with phase-space trail and "Spawn 20 twins" button.
 
 ### Module 2: High-Performance Computing for Physicists (Week 4)

@@ -5,7 +5,6 @@ from __future__ import annotations
 import ast
 import importlib.util
 import os
-import pprint
 import time
 import traceback
 from typing import Callable, Iterable
@@ -151,20 +150,16 @@ def _load_module_isolated(filepath: str):
 
 def export_submission(
     expected_symbols: Iterable[str] | None = None,
-    tests: Iterable[tuple[str, Callable]] | None = None,
     filename: str = "submission.py",
     header_imports: str = "import numpy as np\n",
-    answers: dict | None = None,
     download: bool = True,
 ):
     """Bundle %%submit cells into a standalone .py file, verify in isolation, and download.
 
     Args:
         expected_symbols: Optional iterable of top-level names expected on the imported module.
-        tests: Optional iterable of (label, fn) where `fn(module)` raises on failure.
         filename: Output Python filename.
         header_imports: Import block placed at the top of the standalone file.
-        answers: Optional dict of short reflection answers embedded as `ANSWERS = ...`.
         download: If True and running in Google Colab, trigger browser download.
 
     Returns:
@@ -185,10 +180,6 @@ def export_submission(
         parts.append(f"\n# {'=' * 56}\n# SUBMITTED CELL {idx}\n# {'=' * 56}\n")
         parts.append(code)
 
-    if answers is not None:
-        parts.append(f"\n# {'=' * 56}\n# REFLECTION ANSWERS\n# {'=' * 56}\n")
-        parts.append("ANSWERS = " + pprint.pformat(answers, width=88, sort_dicts=False) + "\n")
-
     with open(filename, "w", encoding="utf-8") as f:
         f.write("\n".join(parts))
     print(f"[OK] Wrote {filename} ({os.path.getsize(filename)} bytes).")
@@ -205,21 +196,14 @@ def export_submission(
 
     all_passed = bool(SUBMITTED)
     if expected_symbols is not None:
-        missing = [s for s in expected_symbols if not hasattr(mod, s)]
+        expected_list = list(expected_symbols)
+        missing = [s for s in expected_list if not hasattr(mod, s)]
         if missing:
             all_passed = False
-            print(f"[WARN] Missing required symbol(s): {', '.join(missing)}")
-            print("       Make sure you ran every `%%submit` cell and kept the function names intact.")
-
-    if tests:
-        print("\nPre-Submission Scorecard:")
-        for label, fn in tests:
-            try:
-                fn(mod)
-                print(f"  [PASS] {label}")
-            except Exception as exc:
-                all_passed = False
-                print(f"  [FAIL] {label} -> {type(exc).__name__}: {exc}")
+            print(f"  [WARN] Missing required symbol(s): {', '.join(missing)}")
+            print("         Make sure you ran every `%%submit` cell and kept the function names intact.")
+        else:
+            print(f"  [PASS] All expected symbols found ({', '.join(expected_list)}).")
 
     print("-" * 60)
     if all_passed:
