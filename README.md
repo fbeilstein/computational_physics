@@ -76,7 +76,7 @@ Schedule: TBA
 
 **15. Physics-Informed Neural Networks (PINNs)**
    * Lecture: *(Phase 2)*
-   * Practice: *Inverse PINNs in PyTorch (in progress)*
+   * [Practice (Inverse PINNs in PyTorch)](https://colab.research.google.com/github/fbeilstein/computational_physics/blob/master/practice_15_inverse_pinn.ipynb)
 
 ### Capstone
 
