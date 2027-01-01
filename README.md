@@ -66,7 +66,7 @@ Schedule: TBA
 
 **13. Time-Dependent Quantum Dynamics (Split-Operator FFT)**
    * Lecture: *(Phase 2)*
-   * Practice: *Quantum Tunneling & Resonant Double-Barrier (in progress)*
+   * [Practice (Quantum Tunneling & Resonant Double-Barrier Scattering)](https://colab.research.google.com/github/fbeilstein/computational_physics/blob/master/practice_13_quantum_tunneling.ipynb)
 
 ### Module 6: Scientific Machine Learning / PhysicsML
 
