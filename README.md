@@ -72,7 +72,7 @@ Schedule: TBA
 
 **14. Sparse Equation Discovery from Data**
    * Lecture: *(Phase 2)*
-   * Practice: *SINDy — Rediscovering Differential Equations (in progress)*
+   * [Practice (SINDy — Rediscovering Differential Equations)](https://colab.research.google.com/github/fbeilstein/computational_physics/blob/master/practice_14_sindy_discovery.ipynb)
 
 **15. Physics-Informed Neural Networks (PINNs)**
    * Lecture: *(Phase 2)*
