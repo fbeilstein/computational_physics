@@ -62,7 +62,7 @@ Schedule: TBA
 
 **12. Time-Independent Schrödinger Equation (Sparse Matrix Diagonalization)**
    * Lecture: *(Phase 2)*
-   * Practice: *Arbitrary 1D Potentials & Crystal Bands (in progress)*
+   * [Practice (Arbitrary 1D Potentials, Crystal Bands & 2D Quantum Billiards)](https://colab.research.google.com/github/fbeilstein/computational_physics/blob/master/practice_12_quantum_eigenstates.ipynb)
 
 **13. Time-Dependent Quantum Dynamics (Split-Operator FFT)**
    * Lecture: *(Phase 2)*
