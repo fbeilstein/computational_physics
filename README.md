@@ -30,7 +30,7 @@ Schedule: TBA
 
 **5. Elliptic & Parabolic PDEs (Finite Differences)**
    * Lecture: *(Phase 2)*
-   * Practice: *3D Electrostatics & Thermal Diffusion (in progress)*
+   * [Practice (3D Electrostatics & Thermal Diffusion)](https://colab.research.google.com/github/fbeilstein/computational_physics/blob/master/practice_05_electrostatics_heat.ipynb)
 
 **6. Hyperbolic PDEs & Spectral Methods (FFT)**
    * Lecture: *(Phase 2)*
