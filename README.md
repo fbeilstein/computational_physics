@@ -48,7 +48,7 @@ Schedule: TBA
 
 **9. Random Walks, Diffusion & Monte Carlo Integration**
    * Lecture: *(Phase 2)*
-   * Practice: *3D Brownian Swarms & Photon Escape (in progress)*
+   * [Practice (3D Brownian Swarms & Photon Escape)](https://colab.research.google.com/github/fbeilstein/computational_physics/blob/master/practice_09_random_walks_mc.ipynb)
 
 **10. Statistical Mechanics & Phase Transitions (Metropolis-Hastings + Numba)**
    * Lecture: *(Phase 2)*
