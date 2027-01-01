@@ -34,7 +34,7 @@ Schedule: TBA
 
 **6. Hyperbolic PDEs & Spectral Methods (FFT)**
    * Lecture: *(Phase 2)*
-   * Practice: *3D Ripple Tank & Solitons (in progress)*
+   * [Practice (3D Ripple Tank & Solitons)](https://colab.research.google.com/github/fbeilstein/computational_physics/blob/master/practice_06_ripple_tank_solitons.ipynb)
 
 **7. Computational Electromagnetism (3D FDTD & FEM Overview)**
    * Lecture: *(Phase 2)*
