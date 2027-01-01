@@ -14,7 +14,7 @@ Schedule: TBA
 
 **2. ODEs, Symplectic Integrators & Conservation Laws**
    * Lecture: *(Phase 2)*
-   * Practice: *Gravity Slingshot & Symplectic Orbits (in progress)*
+   * [Practice (Gravity Slingshot & Symplectic Orbits)](https://colab.research.google.com/github/fbeilstein/computational_physics/blob/master/practice_02_symplectic_orbits.ipynb)
 
 **3. Nonlinear Dynamics & Chaos**
    * Lecture: *(Phase 2)*
