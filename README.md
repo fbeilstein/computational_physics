@@ -18,7 +18,7 @@ Schedule: TBA
 
 **3. Nonlinear Dynamics & Chaos**
    * Lecture: *(Phase 2)*
-   * Practice: *100-Twin Double Pendulums (in progress)*
+   * [Practice (100-Twin Double Pendulums)](https://colab.research.google.com/github/fbeilstein/computational_physics/blob/master/practice_03_double_pendulum_chaos.ipynb)
 
 ### Module 2: High-Performance Computing for Physicists
 
