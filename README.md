@@ -24,7 +24,7 @@ Schedule: TBA
 
 **4. Breaking the Python Speed Limit (Python → NumPy → Numba → C++/GPU)**
    * Lecture: *(Phase 2)*
-   * Practice: *Black Hole Gravitational Lensing (in progress)*
+   * [Practice (Black Hole Gravitational Lensing)](https://colab.research.google.com/github/fbeilstein/computational_physics/blob/master/practice_04_black_hole_lensing.ipynb)
 
 ### Module 3: Fields, Waves, Electromagnetism & Fluids
 
