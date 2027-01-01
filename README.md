@@ -52,7 +52,7 @@ Schedule: TBA
 
 **10. Statistical Mechanics & Phase Transitions (Metropolis-Hastings + Numba)**
    * Lecture: *(Phase 2)*
-   * Practice: *3D Ising Model with Up/Down Opacity Sliders (in progress)*
+   * [Practice (3D Ising Model with Up/Down Opacity Sliders)](https://colab.research.google.com/github/fbeilstein/computational_physics/blob/master/practice_10_ising_3d.ipynb)
 
 **11. Molecular Dynamics**
    * Lecture: *(Phase 2)*
