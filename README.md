@@ -42,7 +42,7 @@ Schedule: TBA
 
 **8. Computational Fluid Dynamics (Lattice Boltzmann Method)**
    * Lecture: *(Phase 2)*
-   * Practice: *Draw-Any-Obstacle 2D Wind Tunnel (in progress)*
+   * [Practice (Draw-Any-Obstacle 2D Wind Tunnel)](https://colab.research.google.com/github/fbeilstein/computational_physics/blob/master/practice_08_lbm_wind_tunnel.ipynb)
 
 ### Module 4: Stochastic Physics, Statistical Mechanics & Many-Body
 
