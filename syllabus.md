@@ -26,10 +26,10 @@
 ### Practice & Homework (Google Colab)
 - Student-ready `.ipynb` notebooks committed directly to GitHub and opened via one-click **"Open in Colab"** links in `README.md` (zero local Python/CUDA/VTK installation; no build/strip release pipeline).
 - **Standard Notebook Structure:**
-  1. **Setup Cell (hidden by default):** `#@title` + `"cellView": "form"` fetches the shared `colab_utils/` helpers and registers the `%%submit <section>` cell magic.
+  1. **Setup Cell (hidden by default):** `#@title` + `"cellView": "form"` fetches the shared `colab_utils/` helpers and registers the `%%submit` cell magic.
   2. **Subproblem Blocks (CPU-debuggable):**
      - Short theoretical reminder and task description.
-     - Student code cell starting with `%%submit task_k` (students may add extra helper cells using `%%submit <name>`).
+     - Student code cell starting with `%%submit` (students may add extra helper cells using `%%submit`).
      - Test / diagnostic cell (hidden or visible depending on size) running unit checks, printing stats, or plotting with Matplotlib.
   3. **Reward Visualization Cell (hidden by default):** Powered by `colab_utils/` using **YouTube-style buffered chunk streaming** (computes a batch of frames per Colab call → smooth local playback + 60 FPS 3D orbit; drags flush stale buffer cleanly).
   4. **Pre-Submission & Reflection:**
@@ -37,7 +37,7 @@
      - Ends with 2–3 experimentation/reflection questions nudging students to explore the simulation.
 
 ### Shared `colab_utils/` Modules (To Build in Step 4)
-- `submit.py` — `%%submit <name>` magic, pre-submission scorecard, isolated re-import verification, and `.py` download helper.
+- `submit.py` — `%%submit` magic, pre-submission scorecard, isolated re-import verification, and `.py` download helper.
 - `particle_viewer_3d.py` — Buffered Three.js `InstancedMesh` spheres/voxels with live sliders (supports spin-up/down opacity sliders for Week 10 Ising and Volume/Temp/Gravity sliders for Week 11 Van der Waals).
 - `surface_viewer_3d.py` — Buffered Three.js 3D heightmap and orthogonal 3D slice-plane viewer (Week 5 potential, Week 6 ripple tank, Week 7 dipole antenna, Week 12 billiard modes).
 - `grid_viewer_2d.py` — Buffered HTML5 Canvas heatmap/pixel player + interactive "draw-your-own-obstacle" mask brush (Week 4 lensing, Week 5 heat, Week 8 LBM fluids, Week 13 quantum packet).
