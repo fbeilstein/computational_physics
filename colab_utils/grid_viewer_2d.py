@@ -165,22 +165,32 @@ _VIEWER_TEMPLATE = r"""
 
   const hasColab = Boolean(window.google && google.colab && google.colab.kernel && google.colab.kernel.invokeFunction);
   const frameQueue = [];
-  let generation = 0, playing = hasColab, fetching = false;
+  let generation = 0, playing = hasColab, fetching = false, emaRttMs = null;
   function updateBuf() {
-    bufTxtEl.textContent = `${frameQueue.length} frames`;
-    bufBarEl.style.width = `${Math.min(100, (frameQueue.length / (CFG.chunk_size * 2)) * 100)}%`;
+    bufTxtEl.textContent = `${frameQueue.length} frames` + (fetching ? ' (buffering...)' : '');
+    const maxBar = Math.max(CFG.high_water + CFG.chunk_size, 36);
+    bufBarEl.style.width = `${Math.min(100, (frameQueue.length / maxBar) * 100)}%`;
   }
   async function maybeFetch() {
-    if (!hasColab || !playing || fetching || frameQueue.length >= CFG.low_water) return;
-    const g = generation; fetching = true;
+    if (!hasColab || !playing || fetching || frameQueue.length >= CFG.high_water) return;
+    const g = generation;
+    const tReq = performance.now();
+    fetching = true;
+    updateBuf();
     try {
       const res = await google.colab.kernel.invokeFunction(
         `${CFG.callback_prefix}.chunk`, [Object.assign({}, paramValues), CFG.chunk_size], {}
       );
+      const rttMs = performance.now() - tReq;
+      emaRttMs = emaRttMs === null ? rttMs : 0.7 * emaRttMs + 0.3 * rttMs;
       if (g === generation && playing) {
         for (const f of res.data['application/json'].frames) frameQueue.push(f);
       }
-    } finally { fetching = false; updateBuf(); }
+    } finally {
+      fetching = false;
+      updateBuf();
+      if (playing && frameQueue.length < CFG.high_water) maybeFetch();
+    }
   }
   toggleBtn.addEventListener('click', () => {
     if (!hasColab) return;
@@ -197,13 +207,21 @@ _VIEWER_TEMPLATE = r"""
     if (playing) maybeFetch();
   });
   let lastP = performance.now();
-  const interval = 1000.0 / Math.max(CFG.playback_fps, 1);
+  function currentPlayIntervalMs() {
+    const maxFps = Math.max(CFG.playback_fps, 1);
+    if (emaRttMs === null) return 1000.0 / maxFps;
+    const prodFps = (CFG.chunk_size * 1000.0) / Math.max(emaRttMs, 50.0);
+    const cushion = frameQueue.length < CFG.chunk_size ? 0.80 : (frameQueue.length < CFG.high_water ? 0.95 : 1.05);
+    const targetFps = Math.max(2.0, Math.min(maxFps, prodFps * cushion));
+    return 1000.0 / targetFps;
+  }
   function loop(now) {
     requestAnimationFrame(loop);
+    const interval = currentPlayIntervalMs();
     if (playing && frameQueue.length > 0 && now - lastP >= interval) {
       drawFrame(frameQueue.shift()); lastP = now; updateBuf();
-      if (frameQueue.length < CFG.low_water) maybeFetch();
-    } else if (playing && frameQueue.length < CFG.low_water) {
+    }
+    if (playing && frameQueue.length < CFG.high_water) {
       maybeFetch();
     }
   }
@@ -223,9 +241,10 @@ def show_buffered_grid_2d(
     colormap: str = "plasma",
     chunk_size: int = 20,
     low_water: int = 12,
+    high_water: int | None = None,
     playback_fps: int = 28,
     callback_prefix: str = "g2d",
-) -> str:
+) -> None:
     """Display a buffered HTML5 Canvas 2D heatmap simulation inside Google Colab."""
     uid = re.sub(r"[^A-Za-z0-9_]", "_", callback_prefix)
     from IPython.display import HTML, JSON, display
@@ -251,13 +270,13 @@ def show_buffered_grid_2d(
         "sliders": sliders or [],
         "chunk_size": int(chunk_size),
         "low_water": int(low_water),
+        "high_water": int(high_water) if high_water is not None else max(int(chunk_size) * 2, 36),
         "playback_fps": int(playback_fps),
         "callback_prefix": callback_prefix,
         "initial_packet": initial_packet,
     }
     html = _VIEWER_TEMPLATE.replace("__UID__", uid).replace("__CONFIG_JSON__", json.dumps(cfg))
     display(HTML(html))
-    return html
 
 
 _DRAW_TEMPLATE = r"""
@@ -346,7 +365,7 @@ def draw_obstacle_mask(
     ny: int = 64,
     scale: int = 4,
     callback_name: str = "lbm.set_mask",
-) -> str:
+) -> None:
     """Display an interactive HTML5 Canvas brush to draw arbitrary 2D obstacle masks."""
     uid = re.sub(r"[^A-Za-z0-9_]", "_", callback_name)
     from IPython.display import HTML, JSON, display
@@ -372,5 +391,4 @@ def draw_obstacle_mask(
         .replace("__CB__", callback_name)
     )
     display(HTML(html))
-    return html
 

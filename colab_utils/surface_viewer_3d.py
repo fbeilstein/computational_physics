@@ -243,22 +243,28 @@ const frameQueue = [];
 let generation = 0;
 let playing = hasColab;
 let fetching = false;
+let emaRttMs = null;
 
 function updateBuf() {
-  bufTxtEl.textContent = `${frameQueue.length} frames`;
-  bufBarEl.style.width = `${Math.min(100, (frameQueue.length / (CFG.chunk_size * 2)) * 100)}%`;
+  bufTxtEl.textContent = `${frameQueue.length} frames` + (fetching ? ' (buffering...)' : '');
+  const maxBar = Math.max(CFG.high_water + CFG.chunk_size, 30);
+  bufBarEl.style.width = `${Math.min(100, (frameQueue.length / maxBar) * 100)}%`;
 }
 function flushBuffer() { generation++; frameQueue.length = 0; updateBuf(); if (playing) maybeFetch(); }
 
 async function maybeFetch() {
-  if (!hasColab || !playing || fetching || frameQueue.length >= CFG.low_water) return;
+  if (!hasColab || !playing || fetching || frameQueue.length >= CFG.high_water) return;
   const g = generation;
+  const tReq = performance.now();
   fetching = true;
+  updateBuf();
   try {
     const res = await google.colab.kernel.invokeFunction(
       `${CFG.callback_prefix}.chunk`,
       [Object.assign({}, paramValues), CFG.chunk_size], {}
     );
+    const rttMs = performance.now() - tReq;
+    emaRttMs = emaRttMs === null ? rttMs : 0.7 * emaRttMs + 0.3 * rttMs;
     if (g === generation && playing) {
       const p = res.data['application/json'];
       for (const f of p.frames) frameQueue.push(f);
@@ -266,6 +272,7 @@ async function maybeFetch() {
   } finally {
     fetching = false;
     updateBuf();
+    if (playing && frameQueue.length < CFG.high_water) maybeFetch();
   }
 }
 
@@ -285,17 +292,25 @@ resetBtn.addEventListener('click', async () => {
 });
 
 let cf = 0, pf = 0, lastS = performance.now(), lastP = performance.now();
-const interval = 1000.0 / Math.max(CFG.playback_fps, 1);
+function currentPlayIntervalMs() {
+  const maxFps = Math.max(CFG.playback_fps, 1);
+  if (emaRttMs === null) return 1000.0 / maxFps;
+  const prodFps = (CFG.chunk_size * 1000.0) / Math.max(emaRttMs, 50.0);
+  const cushion = frameQueue.length < CFG.chunk_size ? 0.80 : (frameQueue.length < CFG.high_water ? 0.95 : 1.05);
+  const targetFps = Math.max(2.0, Math.min(maxFps, prodFps * cushion));
+  return 1000.0 / targetFps;
+}
 function animate(now) {
   requestAnimationFrame(animate);
   controls.update();
   renderer.render(scene, camera);
   cf++;
+  const interval = currentPlayIntervalMs();
   if (playing && frameQueue.length > 0 && now - lastP >= interval) {
     applyPacket(frameQueue.shift());
     pf++; lastP = now; updateBuf();
-    if (frameQueue.length < CFG.low_water) maybeFetch();
-  } else if (playing && frameQueue.length < CFG.low_water) {
+  }
+  if (playing && frameQueue.length < CFG.high_water) {
     maybeFetch();
   }
   if (now - lastS >= 500) {
@@ -321,9 +336,10 @@ def show_buffered_surface_3d(
     height: int = 560,
     chunk_size: int = 15,
     low_water: int = 10,
+    high_water: int | None = None,
     playback_fps: int = 24,
     callback_prefix: str = "s3d",
-) -> str:
+) -> None:
     """Display a buffered Three.js 3D heightmap simulation inside Google Colab."""
     uid = re.sub(r"[^A-Za-z0-9_]", "_", callback_prefix)
     from IPython.display import HTML, JSON, display
@@ -349,6 +365,7 @@ def show_buffered_surface_3d(
         "sliders": sliders or [],
         "chunk_size": int(chunk_size),
         "low_water": int(low_water),
+        "high_water": int(high_water) if high_water is not None else max(int(chunk_size) * 2, 30),
         "playback_fps": int(playback_fps),
         "callback_prefix": callback_prefix,
         "initial_packet": initial_packet,
@@ -359,5 +376,4 @@ def show_buffered_surface_3d(
         .replace("__CONFIG_JSON__", json.dumps(cfg))
     )
     display(HTML(html))
-    return html
 

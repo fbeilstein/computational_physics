@@ -505,8 +505,9 @@ let generation = 0;
 let playing = hasColab;
 let fetching = false;
 let lastChunkMs = 0;
+let emaRttMs = null;
 
-const MAX_BUF_BAR = Math.max(CFG.chunk_size * 2, 24);
+const MAX_BUF_BAR = Math.max(CFG.high_water + CFG.chunk_size, 36);
 function updateBufferUI() {
   const n = frameQueue.length;
   bufTxtEl.textContent = `${n} frames` + (fetching ? ' (buffering...)' : '');
@@ -523,9 +524,10 @@ function flushBuffer() {
 
 async function maybeFetchChunk() {
   if (!hasColab || !playing || fetching) return;
-  if (frameQueue.length >= CFG.low_water) return;
+  if (frameQueue.length >= CFG.high_water) return;
 
   const myGen = generation;
+  const tReq = performance.now();
   fetching = true;
   updateBufferUI();
   try {
@@ -534,6 +536,8 @@ async function maybeFetchChunk() {
       [Object.assign({}, paramValues), CFG.chunk_size],
       {}
     );
+    const rttMs = performance.now() - tReq;
+    emaRttMs = emaRttMs === null ? rttMs : 0.7 * emaRttMs + 0.3 * rttMs;
     if (myGen === generation && playing) {
       const payload = res.data['application/json'];
       lastChunkMs = payload.chunk_ms || 0;
@@ -552,7 +556,7 @@ async function maybeFetchChunk() {
   } finally {
     fetching = false;
     updateBufferUI();
-    if (playing && frameQueue.length < CFG.low_water && myGen !== generation) {
+    if (playing && frameQueue.length < CFG.high_water) {
       maybeFetchChunk();
     }
   }
@@ -593,7 +597,16 @@ let camFrames = 0;
 let playFrames = 0;
 let lastStatTime = performance.now();
 let lastPlayTime = performance.now();
-const playIntervalMs = 1000.0 / Math.max(CFG.playback_fps, 1);
+
+function currentPlayIntervalMs() {
+  const maxFps = Math.max(CFG.playback_fps, 1);
+  if (emaRttMs === null) return 1000.0 / maxFps;
+  const prodFps = (CFG.chunk_size * 1000.0) / Math.max(emaRttMs, 50.0);
+  // Keep a safety cushion so the buffer refills instead of hitting 0
+  const cushion = frameQueue.length < CFG.chunk_size ? 0.80 : (frameQueue.length < CFG.high_water ? 0.95 : 1.05);
+  const targetFps = Math.max(2.0, Math.min(maxFps, prodFps * cushion));
+  return 1000.0 / targetFps;
+}
 
 function animate(now) {
   requestAnimationFrame(animate);
@@ -601,14 +614,15 @@ function animate(now) {
   renderer.render(scene, camera);
   camFrames++;
 
+  const playIntervalMs = currentPlayIntervalMs();
   if (playing && frameQueue.length > 0 && now - lastPlayTime >= playIntervalMs) {
     const next = frameQueue.shift();
     applyPacket(next);
     playFrames++;
     lastPlayTime = now;
     updateBufferUI();
-    if (frameQueue.length < CFG.low_water) maybeFetchChunk();
-  } else if (playing && frameQueue.length < CFG.low_water) {
+  }
+  if (playing && frameQueue.length < CFG.high_water) {
     maybeFetchChunk();
   }
 
@@ -650,9 +664,10 @@ def show_buffered_particles_3d(
     height: int = 580,
     chunk_size: int = 18,
     low_water: int = 12,
+    high_water: int | None = None,
     playback_fps: int = 28,
     callback_prefix: str = "p3d",
-) -> str:
+) -> None:
     """Display a buffered Three.js 3D particle/voxel simulation inside Google Colab."""
     uid = re.sub(r"[^A-Za-z0-9_]", "_", callback_prefix)
 
@@ -687,6 +702,7 @@ def show_buffered_particles_3d(
         "camera_pos": list(camera_pos),
         "chunk_size": int(chunk_size),
         "low_water": int(low_water),
+        "high_water": int(high_water) if high_water is not None else max(int(chunk_size) * 2, 36),
         "playback_fps": int(playback_fps),
         "callback_prefix": callback_prefix,
         "initial_packet": initial_packet,
@@ -697,5 +713,4 @@ def show_buffered_particles_3d(
         .replace("__CONFIG_JSON__", json.dumps(cfg))
     )
     display(HTML(html))
-    return html
 
